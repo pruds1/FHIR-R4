@@ -1,0 +1,41 @@
+{
+  "name": "@hl7-fhir/integration-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit --pretty false",
+    "lint": "tsc -p tsconfig.json --noEmit --pretty false",
+    "test": "jest --runInBand",
+    "start": "node dist/main.js",
+    "start:dev": "tsc -p tsconfig.json --watch --preserveWatchOutput"
+  },
+  "dependencies": {
+    "@hl7-fhir/fhir-mapper": "1.0.0",
+    "@hl7-fhir/hl7-parser": "1.0.0",
+    "@hl7-fhir/shared-types": "1.0.0",
+    "@nestjs/common": "10.4.15",
+    "@nestjs/config": "3.3.0",
+    "@nestjs/core": "10.4.15",
+    "@nestjs/platform-express": "10.4.15",
+    "@nestjs/swagger": "7.4.2",
+    "@nestjs/throttler": "6.4.0",
+    "@nestjs/typeorm": "10.0.2",
+    "bcryptjs": "2.4.3",
+    "bullmq": "5.34.8",
+    "helmet": "8.0.0",
+    "ioredis": "5.4.2",
+    "jose": "5.9.6",
+    "pg": "8.13.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.1",
+    "typeorm": "0.3.20"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "10.4.15",
+    "@types/bcryptjs": "2.4.6",
+    "@types/express": "5.0.0",
+    "@types/supertest": "6.0.2",
+    "supertest": "7.1.4"
+  }
+}

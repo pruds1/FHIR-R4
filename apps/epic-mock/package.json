@@ -1,0 +1,12 @@
+{
+  "name": "@hl7-fhir/epic-mock",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "jose": "5.9.6"
+  }
+}

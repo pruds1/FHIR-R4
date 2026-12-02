@@ -1,0 +1,69 @@
+{
+  "info": {
+    "name": "HL7 FHIR Integration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.org\",\n  \"password\": \"\"\n}" },
+        "url": "{{baseUrl}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/v1/monitoring/overview"
+      }
+    },
+    {
+      "name": "Messages",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/v1/messages?page=1&pageSize=25"
+      }
+    },
+    {
+      "name": "Ingest HL7",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "text/plain" }
+        ],
+        "body": { "mode": "raw", "raw": "MSH|^~\\&|REGADT|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261201103000||ADT^A01|MSG00001|P|2.5.1\rPID|1||MRN10001^^^MEMORIAL^MR||SAMPLE^ALEX^Q||19850314|M" },
+        "url": "{{baseUrl}}/api/v1/messages/ingest"
+      }
+    },
+    {
+      "name": "FHIR connectivity",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/v1/fhir/connectivity"
+      }
+    },
+    {
+      "name": "Epic status",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/v1/epic/status"
+      }
+    },
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health/live" }
+    }
+  ]
+}

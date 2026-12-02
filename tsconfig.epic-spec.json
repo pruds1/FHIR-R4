@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./.tools/spec/epic",
+    "rootDir": "./apps",
+    "moduleResolution": "node"
+  },
+  "files": [
+    "apps/epic-mock/src/server.ts",
+    "apps/integration-api/src/epic/epic-client.ts",
+    "apps/integration-api/src/epic/epic-client.spec.ts"
+  ]
+}

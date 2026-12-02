@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: integration-config
+  namespace: hl7-fhir
+data:
+  NODE_ENV: production
+  PORT: "3000"
+  PGHOST: postgres
+  PGPORT: "5432"
+  PGDATABASE: integration
+  MLLP_HOST: 0.0.0.0
+  MLLP_PORT: "2575"
+  PROCESSING_MODE: async
+  HAPI_BASE_URL: http://hapi:8080/fhir
+  RECEIVING_APPLICATION: FHIRBRIDGE
+  RECEIVING_FACILITY: INTEGRATION
+  DEFAULT_TIMEZONE_OFFSET: "+00:00"
+  RETENTION_DAYS: "90"
+  DB_SYNCHRONIZE: "false"
+  TRUST_PROXY: "true"
+  CORS_ORIGINS: https://hl7-fhir.example.org
+  EPIC_FHIR_VERSION: R4
+  EPIC_SCOPES: system/Patient.read system/Observation.read

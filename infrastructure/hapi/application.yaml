@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/hapi
+    username: ${POSTGRES_USER:hapi}
+    password: ${POSTGRES_PASSWORD:change-me}
+    driverClassName: org.postgresql.Driver
+  jpa:
+    properties:
+      hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+      hibernate.search.enabled: false
+
+hapi:
+  fhir:
+    fhir_version: R4
+    subscription:
+      resthook_enabled: true
+    allow_external_references: true
+    allow_placeholder_references: true

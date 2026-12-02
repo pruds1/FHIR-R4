@@ -1,0 +1,14 @@
+node_modules
+.tools
+.secrets
+.env
+.env.local
+.git
+dist
+**/dist
+coverage
+.npm-cache
+*.log
+data
+tmp
+.DS_Store

@@ -1,0 +1,138 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-integration}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/01-hapi-db.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-integration}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [hl7]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [hl7]
+
+  hapi:
+    image: hapiproject/hapi:v8.12.0-2
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hapi
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_DRIVERCLASSNAME: org.postgresql.Driver
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+      SPRING_JPA_PROPERTIES_HIBERNATE_SEARCH_ENABLED: "false"
+    volumes:
+      - ./infrastructure/hapi/application.yaml:/app/config/application.yaml:ro
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/fhir/metadata >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    networks: [hl7]
+
+  integration-api:
+    build:
+      context: .
+      dockerfile: apps/integration-api/Dockerfile
+    env_file: .env
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-integration}
+      DATABASE_URL: ""
+      REDIS_URL: redis://redis:6379
+      HAPI_BASE_URL: http://hapi:8080/fhir
+      PROCESSING_MODE: async
+      MLLP_HOST: 0.0.0.0
+      MLLP_PORT: "2575"
+      DB_SYNCHRONIZE: ${DB_SYNCHRONIZE:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+      - "2575:2575"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [hl7]
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+    depends_on:
+      integration-api:
+        condition: service_healthy
+    ports:
+      - "5173:80"
+    networks: [hl7]
+
+  epic-mock:
+    build:
+      context: .
+      dockerfile: apps/epic-mock/Dockerfile
+    environment:
+      PORT: "4100"
+      EPIC_PUBLIC_KEY_PATH: /keys/epic-public.pem
+    volumes:
+      - ${EPIC_PUBLIC_KEY_PATH}:/keys/epic-public.pem:ro
+    ports:
+      - "4100:4100"
+    networks: [hl7]
+
+  mirth:
+    image: nextgenhealthcare/connect:4.5.2
+    ports:
+      - "8443:8443"
+      - "6661:6661"
+    volumes:
+      - mirth-data:/opt/connect/appdata
+    networks: [hl7]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks: [hl7]
+
+networks:
+  hl7:
+
+volumes:
+  postgres-data:
+  redis-data:
+  mirth-data:

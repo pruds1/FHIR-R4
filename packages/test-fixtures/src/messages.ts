@@ -1,0 +1,69 @@
+export function segment(name: string, fields: Record<number, string>): string {
+  const max = Math.max(0, ...Object.keys(fields).map(Number));
+  const parts = [name];
+  for (let index = 1; index <= max; index += 1) {
+    parts.push(fields[index] ?? '');
+  }
+  return parts.join('|');
+}
+
+export const ADT_A01 = [
+  'MSH|^~\\&|REGADT|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261201103000||ADT^A01^ADT_A01|MSG00001|P|2.5.1',
+  'EVN|A01|20261201103000',
+  'PID|1||MRN10001^^^MEMORIAL^MR||SAMPLE^ALEX^Q||19850314|M|||123 EXAMPLE ST^^TESTVILLE^TS^00000^US||5555550100|||S||ACC10001',
+  segment('PV1', {
+    1: '1',
+    2: 'I',
+    3: 'MED^101^A',
+    7: 'DOC123^RIVERA^JANE',
+    19: 'VN10001',
+    44: '20261201101500',
+  }),
+].join('\r');
+
+export const ADT_A03 = [
+  'MSH|^~\\&|REGADT|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261202160000||ADT^A03^ADT_A03|MSG00002|P|2.5.1',
+  'EVN|A03|20261202160000',
+  'PID|1||MRN10001^^^MEMORIAL^MR||SAMPLE^ALEX^Q||19850314|M',
+  segment('PV1', {
+    2: 'I',
+    19: 'VN10001',
+    44: '20261201101500',
+    45: '20261202154500',
+  }),
+].join('\r');
+
+export const ADT_A04 = [
+  'MSH|^~\\&|REGADT|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261203110000||ADT^A04^ADT_A04|MSG00003|P|2.5.1',
+  'PID|1||MRN10002^^^MEMORIAL^MR||SAMPLE^BLAKE^R||19920702|F|||500 SAMPLE AVE^^TESTVILLE^TS^00000^US||5555550199',
+  segment('PV1', {
+    2: 'O',
+    19: 'VN10002',
+    44: '20261203105500',
+  }),
+].join('\r');
+
+export const ADT_A08 = [
+  'MSH|^~\\&|REGADT|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261204120000||ADT^A08^ADT_A08|MSG00004|P|2.5.1',
+  'PID|1||MRN10001^^^MEMORIAL^MR||SAMPLE^ALEX^Q||19850314|M|||9 REVISED RD^^TESTVILLE^TS^00001^US||5555550101',
+  segment('PV1', {
+    2: 'I',
+    19: 'VN10001',
+    44: '20261201101500',
+  }),
+].join('\r');
+
+export const ORU_R01 = [
+  'MSH|^~\\&|LAB|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261201140000||ORU^R01^ORU_R01|MSG00010|P|2.5.1',
+  'PID|1||MRN10001^^^MEMORIAL^MR||SAMPLE^ALEX^Q||19850314|M',
+  segment('PV1', { 2: 'I', 19: 'VN10001' }),
+  'OBR|1|PLACER10|FILLER10|58410-2^CBC panel - Blood by Automated count^LN|||20261201135500|||||||||||||||20261201140000|||F',
+  'OBX|1|NM|718-7^Hemoglobin [Mass/volume] in Blood^LN||13.4|g/dL^grams per deciliter^UCUM|13.5-17.5|L|||F|||20261201135500',
+  'OBX|2|NM|6690-2^Leukocytes [#/volume] in Blood^LN||6.2|10*3/uL^thousand per microliter^UCUM|4.5-11.0|N|||F|||20261201135500',
+].join('\r');
+
+export const ADT_MISSING_PID = 'MSH|^~\\&|REGADT|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261201103000||ADT^A01|MSG90001|P|2.5.1\rEVN|A01|20261201103000';
+
+export const ADT_UNSUPPORTED = 'MSH|^~\\&|REGADT|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261201103000||ADT^Z99|MSG90002|P|2.5.1\rPID|1||MRN10001^^^MEMORIAL^MR||SAMPLE^ALEX';
+
+export const ADT_BAD_VERSION = 'MSH|^~\\&|REGADT|MEMORIAL|FHIRBRIDGE|INTEGRATION|20261201103000||ADT^A01|MSG90003|P|3.0\rPID|1||MRN10001^^^MEMORIAL^MR||SAMPLE^ALEX';
