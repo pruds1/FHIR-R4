@@ -2,7 +2,7 @@
 
 A SIEM and SOC style platform: ingest security events, detect suspicious activity with rules and machine learning, correlate it, and manage incidents. All data is synthetic.
 
-**Status: early build. Nothing in this repository has been executed or tested yet.** The code below was written but not compiled, run, or tested. Treat every claim here as "written", not "verified".
+**Status: early build.** Only the auth service and the V1 and V2 migrations have been run. A local `mvn test` of the auth service ran 20 tests against an embedded PostgreSQL with the real migrations: 19 passed and 1 failed. The failure was a test bug (`jwt.getIssuer()` cannot parse a non-URL issuer); it is fixed but the suite has not been re-run. Everything else below was written but not compiled, run, or tested. Treat those claims as "written", not "verified".
 
 The binding design is [docs/architecture/CONTRACT.md](docs/architecture/CONTRACT.md): ports, Kafka topics, event and alert schemas, roles, routes and tables.
 
@@ -10,8 +10,8 @@ The binding design is [docs/architecture/CONTRACT.md](docs/architecture/CONTRACT
 
 | Area | Path | State |
 |---|---|---|
-| Database | `database/migrations` | Flyway V1 core schema, V2 reference data and support tables, V3 pgvector documents. Written, not applied anywhere yet. |
-| Auth service | `backend/auth-service` | Spring Boot 3.3 service: login, refresh with rotation and replay detection, logout, user and role management, lockout, audit log writes, HS256 JWT with the contract claims. Unit and PostgreSQL integration tests written, not run. |
+| Database | `database/migrations` | Flyway V1 core schema, V2 reference data and support tables, V3 pgvector documents. V1 and V2 applied to a real PostgreSQL by the auth tests. V3 not applied (needs pgvector). |
+| Auth service | `backend/auth-service` | Spring Boot 3.3 service: login, refresh with rotation and replay detection, logout, user and role management, lockout, audit log writes, HS256 JWT with the contract claims. 19 of 20 tests passed locally; the 20th is fixed and not re-run. |
 | Synthetic data | `datasets/generate.py` | Seeded generator with five labelled attack scenarios. Not run. |
 | Threat detection | `ai-services/threat-detection` | FastAPI service: feature engineering, five rules, Isolation Forest, XGBoost with train/validation/test evaluation, risk score with factors that sum to the score. Tests written, not run. In-memory alert store, no Kafka consumer, no database writes yet. |
 | Local runtime | `docker-compose.yml`, `scripts/init-env.sh` | Infrastructure plus the two services above. Not executed. |

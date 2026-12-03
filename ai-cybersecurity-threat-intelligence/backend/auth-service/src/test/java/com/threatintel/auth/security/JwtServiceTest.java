@@ -34,7 +34,7 @@ class JwtServiceTest {
 
         Jwt jwt = service.decoder().decode(token);
         assertThat(jwt.getSubject()).isEqualTo(id.toString());
-        assertThat(jwt.getIssuer().toString()).isEqualTo("threatintel-auth");
+        assertThat(jwt.getClaimAsString("iss")).isEqualTo("threatintel-auth");
         assertThat(jwt.getClaimAsString("username")).isEqualTo("alice");
         assertThat(jwt.getClaimAsStringList("roles")).containsExactly("SOC_MANAGER");
         assertThat(jwt.getClaimAsStringList("permissions")).containsExactly("alerts:read", "incidents:assign");
