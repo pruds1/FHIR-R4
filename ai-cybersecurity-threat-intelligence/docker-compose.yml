@@ -1,4 +1,4 @@
-# Local runtime for the services that exist today: infrastructure, auth-service and threat-detection.
+# Local runtime for the services that exist today: infrastructure, auth, event ingestion, incident management and threat detection.
 # Other services from docs/architecture/CONTRACT.md are not built yet. This file has not been executed.
 # Create .env first: ./scripts/init-env.sh
 
@@ -99,6 +99,49 @@ services:
       TRACING_ENABLED: "false"
     ports:
       - "127.0.0.1:8081:8081"
+
+  event-ingestion-service:
+    build:
+      context: ./backend/event-ingestion-service
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      PORT: 8082
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-threatintel}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run scripts/init-env.sh}
+      REDIS_URL: redis://redis:6379
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      TRACING_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8082:8082"
+
+  incident-management-service:
+    build:
+      context: ./backend/incident-management-service
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      kafka:
+        condition: service_healthy
+    environment:
+      PORT: 8084
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-threatintel}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?run scripts/init-env.sh}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      TRACING_ENABLED: "false"
+    ports:
+      - "127.0.0.1:8084:8084"
 
   threat-detection:
     build:

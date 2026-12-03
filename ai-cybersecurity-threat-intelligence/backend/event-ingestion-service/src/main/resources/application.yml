@@ -1,0 +1,70 @@
+server:
+  port: ${PORT:8082}
+  shutdown: graceful
+  tomcat:
+    max-swallow-size: 6MB
+
+spring:
+  application:
+    name: event-ingestion-service
+  servlet:
+    multipart:
+      enabled: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${POSTGRES_DB:threatintel}
+    username: ${POSTGRES_USER:}
+    password: ${POSTGRES_PASSWORD:}
+  flyway:
+    enabled: false
+  data:
+    redis:
+      url: ${REDIS_URL:redis://redis:6379}
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  health:
+    redis:
+      enabled: false
+  tracing:
+    enabled: ${TRACING_ENABLED:true}
+    sampling:
+      probability: ${TRACING_SAMPLE_RATE:0.1}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://otel-collector:4318}/v1/traces
+  metrics:
+    tags:
+      service: event-ingestion-service
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:}
+    issuer: threatintel-auth
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
+    topic: security.events.normalized
+  redis:
+    enabled: ${REDIS_ENABLED:true}
+    dedup-ttl: 24h
+  limits:
+    max-batch-size: 1000
+    max-csv-rows: 5000
+    max-csv-bytes: 5242880
+    max-raw-event-chars: 16384

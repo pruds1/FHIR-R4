@@ -207,3 +207,11 @@ Primary keys are UUID. Timestamps are `timestamptz`. Add foreign keys, indexes o
 ## Environment variables
 
 `JWT_SECRET`, `SERVICE_TOKEN`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB=threatintel`, `REDIS_URL`, `KAFKA_BOOTSTRAP_SERVERS`, `ELASTICSEARCH_URL`, `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `ABUSEIPDB_API_KEY` (optional), `OTX_API_KEY` (optional), `OTEL_EXPORTER_OTLP_ENDPOINT`, `CORS_ORIGINS`, `SEED_ADMIN`, `ADMIN_PASSWORD`. `.env.example` lists them with empty values.
+
+## Deviations from this contract (current build)
+
+- **Ingestion persists events.** `event-ingestion-service` normalizes, deduplicates, writes `security_events`, and publishes straight to `security.events.normalized`. `security.events.raw` and `log-processing-service` (enrichment and Elasticsearch indexing) are not built yet. `GET /events/search` uses PostgreSQL, not Elasticsearch.
+- **Dead-letter records.** Spring consumers use the standard dead-letter recoverer: the original message goes to `<topic>.dlq` and the failure reason is in the record headers, not in a wrapper object.
+- **Extra routes.** `POST /incidents/{id}/confirm` (analyst confirmation, the only way to reach `VERIFIED_INCIDENT`) and `POST /incidents/{id}/ai-summary` (needs `agents:approve`).
+- **Correlation message.** `security.correlations` carries `{ correlationId, title, severity, riskScore, rationale, eventIds[] }`.
+- **Database host variables.** Services read `POSTGRES_HOST` and `POSTGRES_PORT` in addition to the variables listed above.
