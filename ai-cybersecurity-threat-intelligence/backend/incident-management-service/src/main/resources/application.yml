@@ -1,0 +1,57 @@
+server:
+  port: ${PORT:8084}
+  shutdown: graceful
+
+spring:
+  application:
+    name: incident-management-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${POSTGRES_DB:threatintel}
+    username: ${POSTGRES_USER:}
+    password: ${POSTGRES_PASSWORD:}
+  flyway:
+    enabled: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    consumer:
+      group-id: incident-management
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    listener:
+      ack-mode: record
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  tracing:
+    enabled: ${TRACING_ENABLED:true}
+    sampling:
+      probability: ${TRACING_SAMPLE_RATE:0.1}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://otel-collector:4318}/v1/traces
+  metrics:
+    tags:
+      service: incident-management-service
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:}
+    issuer: threatintel-auth
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
+  incident:
+    auto-create-min-risk-score: ${INCIDENT_AUTO_CREATE_MIN_RISK:60}
