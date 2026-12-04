@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fhir_server.meds import allergy, medication_request
 from fhir_server.models import condition, encounter, observation, patient
 from fhir_server.store import Store
 
@@ -15,4 +16,6 @@ def load_demo(store: Store) -> Store:
     store.add(condition("cond-1", "pt-200", "44054006", "Type 2 diabetes mellitus", "2019-05-01"))
     store.add(encounter("enc-1", "pt-100", "finished", "AMB", "2026-11-02T09:00:00Z"))
     store.add(encounter("enc-2", "pt-200", "finished", "AMB", "2026-10-18T14:10:00Z"))
+    store.add(allergy("alg-1", "pt-100", "penicillin", "high"))
+    store.add(medication_request("med-1", "pt-200", "metformin", "500 mg oral daily"))
     return store

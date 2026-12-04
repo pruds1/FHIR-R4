@@ -8,9 +8,10 @@ from typing import Any
 def _patient_id(resource: dict[str, Any]) -> str | None:
     if resource["resourceType"] == "Patient":
         return resource["id"]
-    reference = (resource.get("subject") or {}).get("reference", "")
-    if reference.startswith("Patient/"):
-        return reference.split("/", 1)[1]
+    for key in ("subject", "patient"):
+        reference = (resource.get(key) or {}).get("reference", "")
+        if reference.startswith("Patient/"):
+            return reference.split("/", 1)[1]
     return None
 
 

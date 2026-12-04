@@ -9,7 +9,7 @@ from fhir_server.search import apply_search
 from fhir_server.seed import load_demo
 from fhir_server.store import Store
 
-RESOURCE_TYPES = ("Patient", "Observation", "Condition", "Encounter")
+RESOURCE_TYPES = ("Patient", "Observation", "Condition", "Encounter", "AllergyIntolerance", "MedicationRequest")
 
 
 def create_app() -> FastAPI:

@@ -67,7 +67,7 @@ def bundle(resources: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def capability() -> dict[str, Any]:
-    resources = ["Patient", "Observation", "Condition", "Encounter"]
+    resources = ["Patient", "Observation", "Condition", "Encounter", "AllergyIntolerance", "MedicationRequest"]
     return {
         "resourceType": "CapabilityStatement",
         "status": "active",
